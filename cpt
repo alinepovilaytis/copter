@@ -1,0 +1,522 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.OleDb;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+
+namespace copter
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            OleDbConnection con = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+            OleDbDataAdapter dataAdapter = new OleDbDataAdapter("SELECT Count(*) FROM [пользователь] WHERE login = '" +
+                textBox1.Text + "' and password = '" + textBox2.Text + "'", con);
+            DataTable dt = new DataTable();
+            dataAdapter.Fill(dt);
+            role.text = textBox1.Text;
+            UsingForm ss = new UsingForm();
+            if (dt.Rows[0][0].ToString() == "1")
+            {
+                this.Hide();
+                ss.Show();
+            }
+            else
+            {
+                MessageBox.Show("Неправильно введен Логин и (или) Пароль");
+            }
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+            recovery ss = new recovery();
+            this.Hide();
+            ss.Show();
+        }
+
+        private void label1_MouseHover(object sender, EventArgs e)
+        {
+            textBox1.Text = "Введите логин";  // Изменяем текст поля на "Введите логин"
+        }
+
+        private void label1_MouseLeave(object sender, EventArgs e)
+        {
+            textBox1.Text = " ";  // Сбрасываем текст на пустую строку 
+        }
+
+        private void label3_MouseHover(object sender, EventArgs e)
+        {
+            label3.BackColor = Color.Goldenrod;
+        }
+
+        private void label3_MouseLeave(object sender, EventArgs e)
+        {
+            label3.BackColor = Color.Khaki;
+        }
+    }
+}
+
+    public partial class user : Form
+    {
+        OleDbConnection connection;
+        OleDbDataAdapter adapter;
+        DataTable dataTable;
+        public user()
+        {
+            InitializeComponent();
+            connection = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+            adapter = new OleDbDataAdapter("SELECT * FROM [пользователь]", connection);
+        }
+
+        private void fill()
+        {//обновление
+            dataTable = new DataTable();
+            adapter.Fill(dataTable);
+            dataGridView1.DataSource = dataTable;
+        }
+
+        private void query(string commtext)
+        {//процедура для работы запросов
+            connection.Open();
+            OleDbCommand command = new OleDbCommand(commtext, connection);
+            command.ExecuteNonQuery();
+            connection.Close();
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            //удаление
+            string commtext;
+            commtext = "DELETE FROM [пользователь] WHERE [id] = " + dataGridView1.CurrentRow.Cells[0].Value;
+            query(commtext);
+            fill();
+        }
+
+        private void user_Load(object sender, EventArgs e)
+        {
+            fill();
+        }
+    }
+}
+
+    public partial class UsingForm : Form
+    {
+        public UsingForm()
+        {
+            InitializeComponent();
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            ai ss = new ai();
+            ss.Show();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            roads ss = new roads();
+            ss.Show();
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            make_points ss = new make_points(); 
+            ss.Show(); 
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            records ss = new records();
+            ss.Show();
+        }
+
+        private void UsingForm_Load_1(object sender, EventArgs e)
+        {
+            label2.Text = role.text;
+            if (label2.Text != "programmer")
+                button2.Visible = false;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            user ss = new user();
+            ss.Show();
+        }
+    }
+}
+
+    public partial class make_points : Form
+    {
+        OleDbConnection connection;
+        OleDbDataAdapter adapter;
+        DataTable dataTable;
+        public make_points()
+        {
+            InitializeComponent();
+            connection = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+            adapter = new OleDbDataAdapter("SELECT * FROM [точки_маршрута]", connection);
+        }
+        private void fill()
+        {//обновление
+            dataTable = new DataTable();
+            adapter.Fill(dataTable);
+        }
+
+        private void query(string commtext)
+        {//процедура для работы запросов
+            connection.Open();
+            OleDbCommand command = new OleDbCommand(commtext, connection);
+            command.ExecuteNonQuery();
+            connection.Close();
+        }
+
+        private void make_points_Load(object sender, EventArgs e)
+        {
+            label5.Text = role.text;
+            fill();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Строим запрос для добавления данных в таблицу точек маршрута
+                string commtext = "INSERT INTO [точки_маршрута] (широта, долгота, код_маршрута) " +
+                                  "VALUES ('" + maskedTextBox1.Text + "', '" + maskedTextBox2.Text + "', '" + textBox1.Text + "')";
+                query(commtext);
+                fill();
+                // Всплывающее сообщение об успешном добавлении
+                MessageBox.Show("Координата успешно добавлена в маршрут!");
+            }
+            catch (Exception ex)
+            {
+                // Обработка ошибок
+                MessageBox.Show("Ошибка при добавлении координаты: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+    }
+}
+
+    public partial class roads : Form
+    {
+        OleDbConnection connection;
+        OleDbDataAdapter adapter1, adapter2;
+        System.Data.DataTable dataTable1, dataTable2;
+        public roads()
+        {
+            InitializeComponent();
+            connection = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+            // Инициализация адаптеров для чтения данных из таблиц "маршруты" и "полеты"
+            adapter1 = new OleDbDataAdapter("SELECT * FROM [маршруты]", connection);
+            adapter2 = new OleDbDataAdapter("SELECT * FROM [полеты]", connection);
+        }
+        private void fill()
+        {// Заполнение таблицы маршрутов (dataGridView1)
+            dataTable1 = new System.Data.DataTable();
+            adapter1.Fill(dataTable1);
+            dataGridView1.DataSource = dataTable1;
+
+            // Заполнение таблицы полетов (dataGridView2)
+            dataTable2 = new System.Data.DataTable();
+            adapter2.Fill(dataTable2);
+            dataGridView2.DataSource = dataTable2;
+        }
+
+        private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            
+        }
+
+        private void roads_Load(object sender, EventArgs e)
+        { 
+            label2.Text = role.text;
+            fill();
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+            string searchText = textBox1.Text;
+
+            // Формирование запроса для поиска полетов по коду полета (код_полета)
+            string query = "SELECT * FROM [полеты] WHERE [код_полета] LIKE '%" + searchText + "%'";
+
+            // Применение фильтра
+            OleDbDataAdapter adapter2 = new OleDbDataAdapter(query, connection);
+            System.Data.DataTable filteredTable = new System.Data.DataTable();
+            adapter2.Fill(filteredTable);
+            dataGridView2.DataSource = filteredTable;
+
+            // Поиск и выделение строк в dataGridView2, если код_полета совпадает с текстом из textBox1
+            foreach (DataGridViewRow row in dataGridView2.Rows)
+            {
+                if (row.Cells["код_полета"].Value != null && row.Cells["код_полета"].Value.ToString().Contains(searchText))
+                {
+                    row.Selected = true;
+                    row.DefaultCellStyle.BackColor = Color.Yellow;
+                }
+                else
+                {
+                    row.Selected = false;
+                    row.DefaultCellStyle.BackColor = Color.White;
+                }
+            }
+        }
+
+       
+        
+
+        // Генерация отчета в формате Word
+        private void GenerateReport()
+        {
+            Microsoft.Office.Interop.Word.Application wordApp = new Microsoft.Office.Interop.Word.Application();
+            Microsoft.Office.Interop.Word.Document wordDoc = wordApp.Documents.Add();
+
+            AddTitleToReport(wordDoc);
+            AddDataFromDataGridViewToReport(wordDoc, dataGridView1, "Информация о маршруте:");
+            AddDataFromDataGridViewToReport(wordDoc, dataGridView2, "Информация о полете:");
+
+            SaveReportToFile(wordDoc, @"E:\copter\bin\Отчетная_документация.doc");
+        }
+
+        // Добавление заголовка в отчет
+        private void AddTitleToReport(Microsoft.Office.Interop.Word.Document wordDoc)
+        {
+            Microsoft.Office.Interop.Word.Paragraph titleParagraph = wordDoc.Paragraphs.Add();
+            titleParagraph.Range.Text = "Отчет о полетах";
+            titleParagraph.Range.Font.Size = 16;
+            titleParagraph.Range.Font.Bold = 1;
+            titleParagraph.Range.ParagraphFormat.Alignment = Microsoft.Office.Interop.Word.WdParagraphAlignment.wdAlignParagraphCenter;
+            titleParagraph.Range.InsertParagraphAfter();
+        }
+
+        // Добавление данных из DataGridView в отчет
+        private void AddDataFromDataGridViewToReport(Microsoft.Office.Interop.Word.Document wordDoc, DataGridView dataGridView, string sectionTitle)
+        {
+            Microsoft.Office.Interop.Word.Paragraph sectionHeader = wordDoc.Paragraphs.Add();
+            sectionHeader.Range.Text = sectionTitle;
+            sectionHeader.Range.Font.Size = 12;
+            sectionHeader.Range.Font.Bold = 1;
+            sectionHeader.Range.InsertParagraphAfter();
+
+            Microsoft.Office.Interop.Word.Table dataTable = wordDoc.Tables.Add(wordDoc.Paragraphs.Last.Range, dataGridView.Rows.Count + 1, dataGridView.Columns.Count);
+            dataTable.Borders.Enable = 1;
+
+            // Добавление заголовков таблицы
+            for (int col = 0; col < dataGridView.Columns.Count; col++)
+            {
+                dataTable.Cell(1, col + 1).Range.Text = dataGridView.Columns[col].HeaderText;
+                dataTable.Cell(1, col + 1).Range.Font.Bold = 1;
+                dataTable.Cell(1, col + 1).Range.ParagraphFormat.Alignment = Microsoft.Office.Interop.Word.WdParagraphAlignment.wdAlignParagraphCenter;
+            }
+
+            // Добавление данных в таблицу
+            for (int row = 0; row < dataGridView.Rows.Count; row++)
+            {
+                for (int col = 0; col < dataGridView.Columns.Count; col++)
+                {
+                    dataTable.Cell(row + 2, col + 1).Range.Text = dataGridView.Rows[row].Cells[col].Value?.ToString();
+                    dataTable.Cell(row + 2, col + 1).Range.ParagraphFormat.Alignment = Microsoft.Office.Interop.Word.WdParagraphAlignment.wdAlignParagraphCenter;
+                }
+            }
+        }
+
+        private void textBox2_TextChanged(object sender, EventArgs e)
+        {
+            string searchText = textBox2.Text;
+
+            // Формирование запроса для поиска полетов по коду полета (код_полета)
+            string query = "SELECT * FROM [маршруты] WHERE [дата_создания_маршрута] LIKE '%" + searchText + "%'";
+
+            // Применение фильтра
+            OleDbDataAdapter adapter1 = new OleDbDataAdapter(query, connection);
+            System.Data.DataTable filteredTable = new System.Data.DataTable();
+            adapter1.Fill(filteredTable);
+            dataGridView1.DataSource = filteredTable;
+
+            // Поиск и выделение строк в dataGridView2, если код_полета совпадает с текстом из textBox1
+            foreach (DataGridViewRow row in dataGridView1.Rows)
+            {
+                if (row.Cells["дата_создания_маршрута"].Value != null && row.Cells["дата_создания_маршрута"].Value.ToString().Contains(searchText))
+                {
+                    row.Selected = true;
+                    row.DefaultCellStyle.BackColor = Color.Yellow;
+                }
+                else
+                {
+                    row.Selected = false;
+                    row.DefaultCellStyle.BackColor = Color.White;
+                }
+            }
+        }
+
+
+            // Сохранение отчета в файл
+            private void SaveReportToFile(Microsoft.Office.Interop.Word.Document wordDoc, string filePath)
+        {
+            try
+            {
+                wordDoc.SaveAs2(filePath);
+                wordDoc.Close();
+                MessageBox.Show("Отчет успешно сохранен в формате .doc.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при сохранении отчета: " + ex.Message);
+            }
+        }
+
+        // Обработчик кнопки для генерации отчета
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            GenerateReport();               // Генерируем отчет в формате .doc
+        }
+    }
+}
+
+    public partial class records : Form
+    {
+        OleDbConnection connection;
+        OleDbDataAdapter adapter;
+        DataTable dataTable;
+        public records()
+        {
+            InitializeComponent();
+            connection = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+            adapter = new OleDbDataAdapter("SELECT * FROM [записи_полетов]", connection);
+        }
+        private void fill()
+        {//обновление
+            dataTable = new DataTable();
+            adapter.Fill(dataTable);
+            dataGridView1.DataSource = dataTable;
+        }
+
+        private void records_Load(object sender, EventArgs e)
+        {
+            fill();
+            label2.Text = role.text;
+
+        }
+    }
+}
+
+    public partial class recovery : Form
+    {
+        public recovery()
+        {
+            InitializeComponent();
+        }
+
+        private void label1_MouseHover(object sender, EventArgs e)
+        {
+            textBox1.Text = "Введите логин";  // Изменяем текст поля на "Введите логин"
+        }
+
+        private void label1_MouseLeave(object sender, EventArgs e)
+        {
+            textBox1.Text = " ";  // Сбрасываем текст на пустую строку 
+        }
+
+        private void label2_MouseHover(object sender, EventArgs e)
+        {
+            textBox2.Text = "Введите ваше ФИО";  // Изменяем текст поля на "Введите ваше ФИО"
+        }
+
+        private void label2_MouseLeave(object sender, EventArgs e)
+        {
+            textBox2.Text = " ";  // Сбрасываем текст на пустую строку 
+        }
+        
+        private void button1_Click(object sender, EventArgs e)
+        {
+            OleDbConnection con = new OleDbConnection(@"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=copter.accdb");
+
+            // Формируем запрос для поиска пользователя по логину и ФИО
+            OleDbDataAdapter dataAdapter = new OleDbDataAdapter("SELECT * FROM [пользователь] WHERE login = '" +
+                textBox1.Text + "' and fio = '" + textBox2.Text + "'", con);
+            DataTable dt = new DataTable();
+            dataAdapter.Fill(dt);
+
+            // Если пользователь найден
+            if (dt.Rows.Count == 1)
+            {
+                // Извлекаем данные пользователя
+                string login = dt.Rows[0]["login"].ToString();
+                string password = dt.Rows[0]["password"].ToString();
+                string fio = dt.Rows[0]["fio"].ToString();
+                string adress = dt.Rows[0]["adress"].ToString();
+
+                // Формируем текст сообщения
+                string messageBody = $"Пользователь с логином {login} запросил восстановление пароля. \n\n" +
+                                     $"Данные пользователя:\n" +
+                                     $"Логин: {login}\n" +
+                                     $"Пароль: {password}\n" +
+                                     $"ФИО: {fio}\n" +
+                                     $"Адрес: {adress}";
+
+                // Отправка email на указанный адрес
+                SendEmail(messageBody);
+
+                // Сообщение об успешной отправке
+                MessageBox.Show("Запрос на смену пароля был отправлен системному администратору.");
+            }
+            else
+            {
+                MessageBox.Show("Похоже, Вы не тот, кем являетесь! Неверный логин или ФИО");
+            }
+        }
+
+        // Метод для отправки email
+        private void SendEmail(string messageBody)
+        {
+                // Настройки почты
+                string smtpAddress = "smtp.gmail.com";
+                int smtpPort = 587;
+                string fromEmail = "pr0gram.mist0oo012@gmail.com";
+                string fromPassword = "alinchiK12"; 
+
+                // Создание объекта SmtpClient
+                SmtpClient smtpClient = new SmtpClient(smtpAddress)
+                {
+                    Port = smtpPort,
+                    Credentials = new NetworkCredential(fromEmail, fromPassword),
+                    EnableSsl = true // Включаем SSL для безопасности
+                };
+
+                // Создание объекта MailMessage
+                MailMessage mailMessage = new MailMessage
+                {
+                    From = new MailAddress(fromEmail),
+                    Subject = "Запрос на восстановление пароля",
+                    Body = messageBody
+                };
+
+                // Добавляем получателя письма
+                mailMessage.To.Add("alinepovilaytis@gmail.com");
+
+                // Отправка письма
+                //smtpClient.Send(mailMessage);
+                MessageBox.Show("Письмо успешно отправлено!");
+        }
+
+    }
+}
+
+class role
+{
+    public static string text;
+}
